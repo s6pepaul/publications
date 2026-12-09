@@ -16,7 +16,7 @@
 <body>
   <div id="publications">Loading...</div>
   <script>
-    fetch("https://inspirehep.net/api/literature?sort=mostrecent&size=25&fields=titles,authors,arxiv_eprints,dois,publication_info,earliest_date&q=a+L.Funcke.1+or+a+Simran.Singh.1+or+a+Andrea.Bulgarelli.1")
+    fetch("https://inspirehep.net/api/literature?sort=mostrecent&size=25&fields=titles,authors,arxiv_eprints,dois,publication_info,earliest_date&q=a+Peter.Hurck.1")
       .then(r => r.json())
       .then(data => {
         const container = document.getElementById("publications");
