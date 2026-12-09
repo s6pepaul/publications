@@ -4,16 +4,65 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Publications</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,600;0,700;1,700&family=Roboto:wght@400&display=swap" rel="stylesheet">
   <style>
-    body { font-family: sans-serif; padding: 1em; margin: 0; }
+    body { font-family: "Roboto", sans-serif; font-weight: 400; color: #222; padding: 1em; margin: 0; }
     ul { list-style: none; padding: 0; }
-    li { margin-bottom: 1.2em; border-bottom: 1px solid #eee; padding-bottom: 1em; }
-    a { color: #0366d6; text-decoration: none; font-weight: bold; }
-    a:hover { text-decoration: underline; }
-    .meta { font-size: 0.85em; color: #555; margin-top: 0.3em; }
-    .collaboration { font-weight: bold; font-style: italic; }
+    li {
+      display: flex;
+      flex-direction: column;
+      min-height: 220px;
+      box-sizing: border-box;
+      margin-bottom: 1.25em;
+      padding: clamp(1.25em, 3vw, 2em);
+      background: #fff;
+      border: 1px solid #f1f1f1;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+    }
+    a { color: #222; text-decoration: none; font-weight: 400; }
+    a:hover { color: #005a9c; }
+    .section-nav {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 1.25em;
+      overflow-x: auto;
+      margin-bottom: 1.5em;
+      white-space: nowrap;
+    }
+    .section-nav a { color: #555; }
+    .section-nav a:hover { text-decoration: underline; }
+    .publication-title {
+      display: block;
+      margin: 0.5em 0 1em;
+      font-size: clamp(1.25rem, 2.8vw, 1.75rem);
+      line-height: 1.35;
+      text-align: center;
+    }
+    .publication-title:hover { text-decoration: underline; }
+    .meta { font-size: 0.9em; color: #555; margin-top: 0.3em; }
+    .collaboration {
+      font-family: "Exo 2", sans-serif;
+      font-weight: 700;
+      font-style: italic;
+      margin-top: 1em;
+      text-align: center;
+    }
+    .authors { text-align: center; }
     summary { cursor: pointer; }
-    h2 { margin-top: 1.5em; }
+    .publication-footer {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1em;
+      margin-top: auto;
+      padding-top: 1.5em;
+    }
+    .publication-meta { margin-top: 0; }
+    .inspire-link { font-size: 1.75em; line-height: 1; }
+    h2 { font-family: "Exo 2", sans-serif; font-weight: 600; margin-top: 1.5em; }
   </style>
 </head>
 <body>
@@ -41,16 +90,19 @@
           const title = m.titles?.[0]?.title ?? "Untitled";
           const year = m.earliest_date?.slice(0, 4) ?? "";
           const collaborations = m.collaborations?.map(c => c.value).join(", ");
-          const authors = m.authors?.map(a => a.full_name).join(", ") ?? "";
+          const authors = m.authors?.map(a => a.full_name).join("; ") ?? "";
           const authorCount = m.authors?.length ?? 0;
           const journal = m.publication_info?.[0]?.journal_title ?? "";
           const link = `https://inspirehep.net/literature/${hit.id}`;
           groups[category].push(`
             <li>
-              <a href="${link}" target="_blank">${title}</a>
+              <a class="publication-title" href="${link}" target="_blank" rel="noopener noreferrer">${title}</a>
               ${collaborations ? `<div class="meta collaboration">${collaborations}</div>` : ""}
-              ${authors ? `<details class="meta"><summary>Authors (${authorCount})</summary><div>${authors}</div></details>` : ""}
-              <div class="meta">${journal ? journal + " · " : ""}${year}</div>
+              ${authors ? `<details class="meta authors"><summary>Authors (${authorCount})</summary><div>${authors}</div></details>` : ""}
+              <div class="publication-footer">
+                <div class="meta publication-meta">${journal ? journal + " · " : ""}${year}</div>
+                <a class="inspire-link" href="${link}" target="_blank" rel="noopener noreferrer" aria-label="View on INSPIRE" title="View on INSPIRE">→</a>
+              </div>
             </li>`);
         });
         const labels = {
@@ -59,11 +111,15 @@
           conference: "Conference",
           others: "Others"
         };
-        container.innerHTML = Object.entries(groups)
-          .map(([category, items]) =>
-            `<section><h2>${labels[category]} (${items.length})</h2><ul>${items.join("")}</ul></section>`
-          )
+        const sections = Object.entries(groups);
+        const navigation = sections
+          .map(([category]) => `<a href="#${category}">${labels[category]}</a>`)
           .join("");
+        container.innerHTML = `
+          <nav class="section-nav" aria-label="Publication categories">${navigation}</nav>
+          ${sections.map(([category, items]) =>
+            `<section id="${category}"><h2>${labels[category]} (${items.length})</h2><ul>${items.join("")}</ul></section>`
+          ).join("")}`;
         const mathJaxReady = new Promise((resolve, reject) => {
           window.MathJax = {
             tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]] },
