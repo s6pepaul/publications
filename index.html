@@ -11,34 +11,59 @@
     a { color: #0366d6; text-decoration: none; font-weight: bold; }
     a:hover { text-decoration: underline; }
     .meta { font-size: 0.85em; color: #555; margin-top: 0.3em; }
+    .collaboration { font-weight: bold; font-style: italic; }
+    summary { cursor: pointer; }
+    h2 { margin-top: 1.5em; }
   </style>
 </head>
 <body>
   <div id="publications">Loading...</div>
   <script>
-    fetch("https://inspirehep.net/api/literature?sort=mostrecent&size=25&fields=titles,authors,arxiv_eprints,dois,publication_info,earliest_date&q=a+Peter.Hurck.1")
+    fetch("https://inspirehep.net/api/literature?sort=mostrecent&size=25&fields=titles,authors,collaborations,arxiv_eprints,publication_info,earliest_date,document_type,refereed&q=a+Peter.Hurck.1")
       .then(r => r.json())
       .then(data => {
         const container = document.getElementById("publications");
-        const items = data.hits.hits.map(hit => {
+        const groups = {
+          preprint: [],
+          refereed: [],
+          conference: [],
+          others: []
+        };
+        data.hits.hits.forEach(hit => {
           const m = hit.metadata;
+          const category = m.document_type?.includes("conference paper")
+            ? "conference"
+            : m.refereed === true
+              ? "refereed"
+              : m.arxiv_eprints?.length
+                ? "preprint"
+                : "others";
           const title = m.titles?.[0]?.title ?? "Untitled";
           const year = m.earliest_date?.slice(0, 4) ?? "";
+          const collaborations = m.collaborations?.map(c => c.value).join(", ");
           const authors = m.authors?.map(a => a.full_name).join(", ") ?? "";
+          const authorCount = m.authors?.length ?? 0;
           const journal = m.publication_info?.[0]?.journal_title ?? "";
-          const arxiv = m.arxiv_eprints?.[0]?.value;
-          const doi = m.dois?.[0]?.value;
-          const link = arxiv
-            ? `https://arxiv.org/abs/${arxiv}`
-            : doi ? `https://doi.org/${doi}` : "#";
-          return `
+          const link = `https://inspirehep.net/literature/${hit.id}`;
+          groups[category].push(`
             <li>
               <a href="${link}" target="_blank">${title}</a>
-              <div class="meta">${authors}</div>
+              ${collaborations ? `<div class="meta collaboration">${collaborations}</div>` : ""}
+              ${authors ? `<details class="meta"><summary>Authors (${authorCount})</summary><div>${authors}</div></details>` : ""}
               <div class="meta">${journal ? journal + " · " : ""}${year}</div>
-            </li>`;
+            </li>`);
         });
-        container.innerHTML = `<ul>${items.join("")}</ul>`;
+        const labels = {
+          preprint: "Pre-prints",
+          refereed: "Journal articles",
+          conference: "Conference",
+          others: "Others"
+        };
+        container.innerHTML = Object.entries(groups)
+          .map(([category, items]) =>
+            `<section><h2>${labels[category]} (${items.length})</h2><ul>${items.join("")}</ul></section>`
+          )
+          .join("");
       })
       .catch(() => {
         document.getElementById("publications").innerText = "Could not load publications.";
