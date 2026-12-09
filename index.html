@@ -64,6 +64,25 @@
             `<section><h2>${labels[category]} (${items.length})</h2><ul>${items.join("")}</ul></section>`
           )
           .join("");
+        const mathJaxReady = new Promise((resolve, reject) => {
+          window.MathJax = {
+            tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]] },
+            startup: { typeset: false }
+          };
+          const script = document.createElement("script");
+          script.src = "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js";
+          script.onload = () => window.MathJax.startup.promise.then(resolve, reject);
+          script.onerror = () => reject(new Error("Could not load MathJax."));
+          document.head.appendChild(script);
+        });
+        mathJaxReady
+          .then(() => window.MathJax.typesetPromise([container]))
+          .catch(error => {
+            console.error("Could not render publication math.", error);
+            const message = document.createElement("p");
+            message.textContent = "Mathematical notation could not be rendered.";
+            container.prepend(message);
+          });
       })
       .catch(() => {
         document.getElementById("publications").innerText = "Could not load publications.";
