@@ -37,7 +37,7 @@
     .publication-title {
       display: block;
       margin: 0.5em 0 1em;
-      font-size: clamp(1.25rem, 2.8vw, 1.75rem);
+      font-size: calc(clamp(1.25rem, 2.8vw, 1.75rem) - 2pt);
       line-height: 1.35;
       text-align: center;
     }
@@ -51,6 +51,7 @@
       text-align: center;
     }
     .authors { text-align: center; }
+    .conference-name { text-align: center; }
     summary { cursor: pointer; }
     .publication-footer {
       display: flex;
@@ -63,6 +64,7 @@
     .publication-meta { margin-top: 0; }
     .inspire-link { font-size: 1.75em; line-height: 1; }
     h2 { font-family: "Exo 2", sans-serif; font-weight: 600; margin-top: 1.5em; }
+    .back-to-categories { display: inline-block; padding: 0.25em; font-size: 0.8em; }
   </style>
 </head>
 <body>
@@ -94,9 +96,18 @@
           const authorCount = m.authors?.length ?? 0;
           const journal = m.publication_info?.[0]?.journal_title ?? "";
           const link = `https://inspirehep.net/literature/${hit.id}`;
+          const conferenceRef = category === "conference"
+            ? m.publication_info?.find(info => info.conference_record?.$ref)?.conference_record.$ref
+            : null;
+          const conferenceId = conferenceRef?.match(/^https:\/\/inspirehep\.net\/api\/conferences\/(\d+)\/?$/)?.[1];
+          if (conferenceRef && !conferenceId) {
+            console.error("Invalid INSPIRE conference reference:", conferenceRef);
+          }
           groups[category].push(`
             <li>
               <a class="publication-title" href="${link}" target="_blank" rel="noopener noreferrer">${title}</a>
+              ${conferenceId ? `<div class="meta conference-name" data-conference-id="${conferenceId}">Loading conference...</div>` : ""}
+              ${conferenceRef && !conferenceId ? `<div class="meta conference-name">Conference information unavailable.</div>` : ""}
               ${collaborations ? `<div class="meta collaboration">${collaborations}</div>` : ""}
               ${authors ? `<details class="meta authors"><summary>Authors (${authorCount})</summary><div>${authors}</div></details>` : ""}
               <div class="publication-footer">
@@ -108,7 +119,7 @@
         const labels = {
           preprint: "Pre-prints",
           refereed: "Journal articles",
-          conference: "Conference",
+          conference: "Conference contributions",
           others: "Others"
         };
         const sections = Object.entries(groups);
@@ -116,10 +127,30 @@
           .map(([category]) => `<a href="#${category}">${labels[category]}</a>`)
           .join("");
         container.innerHTML = `
-          <nav class="section-nav" aria-label="Publication categories">${navigation}</nav>
+          <nav id="categories" class="section-nav" aria-label="Publication categories">${navigation}</nav>
           ${sections.map(([category, items]) =>
-            `<section id="${category}"><h2>${labels[category]} (${items.length})</h2><ul>${items.join("")}</ul></section>`
+            `<section id="${category}"><h2>${labels[category]} (${items.length}) <a class="back-to-categories" href="#categories" aria-label="Back to publication categories" title="Back to publication categories">↑</a></h2><ul>${items.join("")}</ul></section>`
           ).join("")}`;
+        const conferenceIds = new Set(
+          [...container.querySelectorAll("[data-conference-id]")].map(element => element.dataset.conferenceId)
+        );
+        conferenceIds.forEach(id => {
+          const elements = container.querySelectorAll(`[data-conference-id="${id}"]`);
+          fetch(`https://inspirehep.net/api/conferences/${id}`)
+            .then(response => {
+              if (!response.ok) throw new Error(`INSPIRE returned ${response.status}`);
+              return response.json();
+            })
+            .then(data => {
+              const title = data.metadata?.titles?.[0]?.title;
+              if (!title) throw new Error("Conference title is missing.");
+              elements.forEach(element => { element.textContent = title; });
+            })
+            .catch(error => {
+              console.error(`Could not load conference ${id}.`, error);
+              elements.forEach(element => { element.textContent = "Conference information unavailable."; });
+            });
+        });
         const mathJaxReady = new Promise((resolve, reject) => {
           window.MathJax = {
             tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]] },
