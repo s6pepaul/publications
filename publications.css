@@ -1,0 +1,69 @@
+body { font-family: "Roboto", sans-serif; font-weight: 400; color: #222; padding: 1em; margin: 0; }
+ul { list-style: none; padding: 0; }
+li {
+  display: flex;
+  flex-direction: column;
+  min-height: 220px;
+  box-sizing: border-box;
+  margin-bottom: 1.25em;
+  padding: clamp(1.25em, 3vw, 2em);
+  background: #fff;
+  border: 1px solid #f1f1f1;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+}
+a { color: #222; text-decoration: none; font-weight: 400; }
+a:hover { color: #005a9c; }
+.section-nav {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 1.25em;
+  overflow-x: auto;
+  margin-bottom: 1.5em;
+  white-space: nowrap;
+}
+.section-nav a { color: #555; }
+.section-nav a:hover { text-decoration: underline; }
+.publication-title {
+  display: block;
+  margin: 0.5em 0 1em;
+  font-size: calc(clamp(1.25rem, 2.8vw, 1.75rem) - 2pt);
+  line-height: 1.35;
+  text-align: center;
+}
+.publication-title:hover { text-decoration: underline; }
+.meta { font-size: 0.9em; color: #555; margin-top: 0.3em; }
+.collaboration {
+  font-family: "Exo 2", sans-serif;
+  font-weight: 700;
+  font-style: italic;
+  margin-top: 1em;
+  text-align: center;
+}
+.authors { text-align: center; }
+.conference-name { text-align: center; }
+summary { cursor: pointer; }
+.publication-footer {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1em;
+  margin-top: auto;
+  padding-top: 1.5em;
+}
+.publication-meta { margin-top: 0; }
+.inspire-link { font-size: 1.75em; line-height: 1; }
+h2 { font-family: "Exo 2", sans-serif; font-weight: 600; margin-top: 1.5em; }
+.back-to-categories { display: inline-block; padding: 0.25em; font-size: 0.8em; }
+[data-view="highlights"] li { min-height: 0; padding: 1.25em; }
+[data-view="highlights"] .publication-title { margin: 0 0 0.6em; }
+.highlight-details {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: 0.4em 1em;
+}
+.highlight-details .meta { margin-top: 0; }
+.highlight-details .authors { min-width: 0; }
+[data-view="highlights"] .publication-footer { padding-top: 0.75em; }
